@@ -170,4 +170,69 @@
       msgs.scrollTop = msgs.scrollHeight;
     }, 250);
   };
+
+  // 5. DOWNLOAD OFFICIAL SCHOLARSHIP PDF
+  SRM.downloadScholarshipPDF = function (schId) {
+    const db = typeof loadDB === "function" ? loadDB() : null;
+    if (!db) return;
+    const sch = db.scholarships.find(s => s.id === schId);
+    if (!sch) return;
+
+    const win = window.open("", "_blank", "width=850,height=900");
+    if (!win) return alert("Please allow pop-ups to download the PDF.");
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>${sch.name} - Official Details</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #1e293b; padding: 32px; line-height: 1.5; }
+          h1 { color: #0f172a; font-size: 22px; margin-bottom: 4px; }
+          .sub { color: #475569; font-size: 14px; margin-bottom: 20px; }
+          h2 { color: #1e3a8a; font-size: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-top: 22px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+          td { padding: 8px; border: 1px solid #cbd5e1; }
+          td.lbl { font-weight: bold; width: 32%; background: #f8fafc; }
+          ul { margin: 8px 0 0 20px; font-size: 13px; }
+          pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; background: #f8fafc; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; }
+        </style>
+      </head>
+      <body>
+        <h1>${sch.name}</h1>
+        <div class="sub">${sch.organization} • ${sch.category}</div>
+
+        <h2>1. Official Scholarship Details</h2>
+        <table>
+          <tr><td class="lbl">Financial Assistance</td><td>${sch.amount_display}</td></tr>
+          <tr><td class="lbl">Opening Date</td><td>${sch.opening_date}</td></tr>
+          <tr><td class="lbl">Student Deadline</td><td>${sch.deadline}</td></tr>
+          <tr><td class="lbl">College Verification Deadline</td><td>${sch.college_verification_deadline || "N/A"}</td></tr>
+          <tr><td class="lbl">Official Website</td><td>${sch.official_website}</td></tr>
+          <tr><td class="lbl">Last Verified Date</td><td>${sch.last_verified_date}</td></tr>
+        </table>
+
+        <h2>2. Eligibility Rules &amp; Regulations</h2>
+        <table>
+          <tr><td class="lbl">State Eligibility</td><td>${sch.state_eligibility}</td></tr>
+          <tr><td class="lbl">Education Level</td><td>${sch.education_level}</td></tr>
+          <tr><td class="lbl">Course Eligibility</td><td>${sch.course_eligibility}</td></tr>
+          <tr><td class="lbl">Minimum Academic %</td><td>${sch.min_percentage > 0 ? sch.min_percentage + "%" : "No minimum"}</td></tr>
+          <tr><td class="lbl">Family Income Limit</td><td>${sch.income_limit > 0 ? "₹" + sch.income_limit.toLocaleString() : "No limit"}</td></tr>
+          <tr><td class="lbl">Category Eligibility</td><td>${sch.category_eligibility}</td></tr>
+          <tr><td class="lbl">Summary</td><td>${sch.eligibility_summary}</td></tr>
+        </table>
+
+        <h2>3. Required Documents</h2>
+        <ul>${sch.required_documents.map(d => `<li>${d}</li>`).join("")}</ul>
+
+        <h2>4. Application Instructions</h2>
+        <pre>${sch.application_instructions}</pre>
+
+        <script>window.onload = function() { window.print(); };</script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  };
 })(window);

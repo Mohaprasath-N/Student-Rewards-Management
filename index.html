@@ -713,6 +713,7 @@
             <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
               <span class="badge ${badge.cls}">${badge.label}</span>
               ${user && user.role==='student' ? `<button class="btn btn-sm ${isSaved?'btn-secondary':'btn-outline'}" onclick="toggleSave(${sch.id});renderDetail(${sch.id});">${isSaved?'Saved ✓':'Save Scholarship'}</button>` : ""}
+              <button class="btn btn-secondary btn-sm" onclick="SRM.downloadScholarshipPDF(${sch.id})">📄 Download PDF</button>
               <a href="${sch.official_website}" target="_blank" class="btn btn-primary btn-sm">Official Website ↗</a>
             </div>
           </div>
