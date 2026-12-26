@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ sch.name }} — Student Rewards Management{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin-bottom: 1rem;">
+    <a href="{{ url_for('scholarships') }}" style="font-size: 0.9rem;">← Back to All Scholarships</a>
+  </div>
+
+  {% if history %}
+  <div class="alert alert-warning">
+    <strong>Application deadline updated!</strong>
+    Previous Deadline: {{ history[0].old_deadline }} → New Deadline: <strong>{{ history[0].new_deadline }}</strong>
+    ({{ "%+d"|format(history[0].extra_days) }} days). Review your updated preparation timeline below.
+  </div>
+  {% endif %}
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="badge badge-blue">{{ sch.category }}</span>
+        <h1 style="color: var(--navy); font-size: 1.65rem; margin: 0.5rem 0 0.25rem;">{{ sch.name }}</h1>
+        <p style="color: var(--text-muted);">{{ sch.organization }}</p>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <span class="badge {{ badge.class }}">{{ badge.label }}</span>
+        {% if current_user and current_user.role == 'student' %}
+          <button type="button"
+            class="btn btn-sm {% if is_saved %}btn-secondary{% else %}btn-outline{% endif %}"
+            onclick="toggleSaveScholarship({{ sch.id }}, this)">
+            {% if is_saved %}Saved ✓{% else %}Save Scholarship{% endif %}
+          </button>
+        {% endif %}
+        <a href="{{ sch.official_website }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Official Website ↗</a>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.9rem;">
+      <div><strong>Financial Assistance:</strong><br/>{{ sch.amount_display }}</div>
+      <div><strong>Opening Date:</strong><br/>{{ sch.opening_date }}</div>
+      <div><strong>Student Deadline:</strong><br/>{{ sch.deadline }}</div>
+      <div><strong>College Verification:</strong><br/>{{ sch.college_verification_deadline or 'N/A' }}</div>
+    </div>
+    <div style="margin-top: 0.75rem; font-size: 0.82rem; color: var(--text-muted);">
+      Last Verified: {{ sch.last_verified_date }} {% if sch.is_demo %}• Demonstration Data{% endif %}
+    </div>
+  </div>
+
+  {% if elig %}
+  <div id="eligibility" class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="color: var(--navy); font-size: 1.25rem;">Eligibility Check Result</h2>
+      <span class="badge badge-{{ elig.color }}">{{ elig.label }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+      {% for r in elig.reasons %}
+      <div style="padding: 0.65rem 0.9rem; border-radius: 8px; background: var(--bg-page); border-left: 4px solid {% if r.passed == True %}var(--green){% elif r.passed == False %}var(--red){% else %}var(--orange){% endif %};">
+        <strong>{{ r.condition }}:</strong> {{ r.detail }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if make_it %}
+  <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid {% if make_it.overall_status == 'red' %}var(--red){% elif make_it.overall_status == 'orange' %}var(--orange){% else %}var(--green){% endif %};">
+    <h2 style="color: var(--navy); font-size: 1.25rem; margin-bottom: 0.5rem;">Can I Still Make It?</h2>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+      Compares estimated government document processing times with the {{ make_it.days_remaining }} day(s) remaining. Note: Estimates may vary by district.
+    </p>
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+      {% for item in make_it.items %}
+      <div class="alert alert-{% if item.status == 'red' %}danger{% elif item.status == 'orange' %}warning{% else %}success{% endif %}" style="margin-bottom: 0;">
+        <strong>{{ item.doc_name }}</strong> — Est. {{ item.estimated_days }} days | Remaining: {{ item.days_remaining }} days (Diff: {{ "%+d"|format(item.difference) }} days)<br/>
+        <span>{{ item.message }}</span><br/>
+        <small><strong>Recommended Action:</strong> {{ item.action }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="grid-2" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <h2 style="color: var(--navy); font-size: 1.25rem; margin-bottom: 0.75rem;">Application Instructions</h2>
+      <pre style="white-space: pre-wrap; font-family: inherit; font-size: 0.92rem; color: var(--text-main);">{{ sch.application_instructions }}</pre>
+    </div>
+
+    <div class="card">
+      <h2 style="color: var(--navy); font-size: 1.25rem; margin-bottom: 0.75rem;">How to Apply (Video Guide)</h2>
+      {% if sch.youtube_embed_url %}
+        <iframe width="100%" height="240" src="{{ sch.youtube_embed_url }}" frameborder="0" allowfullscreen style="border-radius: 8px;"></iframe>
+      {% else %}
+        <div class="alert alert-info" style="margin-bottom: 0;">
+          Verified tutorial video is not available yet for this scholarship. Please follow the official registration website and step-by-step instructions.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if doc_info %}
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <h2 style="color: var(--navy); font-size: 1.25rem;">Interactive Document Checklist</h2>
+      <span id="pct-{{ sch.id }}" class="badge badge-blue">{{ doc_info.pct }}%</span>
+    </div>
+    <div class="progress-track" style="margin-bottom: 1rem;">
+      <div id="bar-{{ sch.id }}" class="progress-fill" style="width: {{ doc_info.pct }}%;"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem;">
+      {% for doc in doc_info.required %}
+      <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem; background: var(--bg-page); border-radius: 8px; cursor: pointer;">
+        <input type="checkbox" {% if doc_info.avail_map.get(doc) %}checked{% endif %}
+          onchange="toggleChecklistDoc({{ sch.id }}, '{{ doc }}', this)" />
+        <span style="font-size: 0.9rem;">{{ doc }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if missing_guides %}
+  <div class="card">
+    <h2 style="color: var(--navy); font-size: 1.25rem; margin-bottom: 1rem;">Missing Document Assistance</h2>
+    <div class="grid-2">
+      {% for g in missing_guides %}
+      <div style="padding: 1rem; border: 1px solid #fed7aa; background: #fffaf5; border-radius: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <strong style="color: var(--navy);">{{ g.doc_name }}</strong>
+          <span class="badge badge-red">Missing • ~{{ g.estimated_days }} days</span>
+        </div>
+        <p style="font-size: 0.85rem; margin-bottom: 0.4rem;"><strong>Why Required:</strong> {{ g.why_required }}</p>
+        <p style="font-size: 0.85rem; margin-bottom: 0.4rem;"><strong>Where to Apply:</strong> {{ g.where_to_apply }}</p>
+        <p style="font-size: 0.85rem; margin-bottom: 0.5rem;"><strong>Procedure:</strong><br/>{{ g.procedure_steps | replace('\n', '<br/>') | safe }}</p>
+        <a href="{{ g.official_website }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Official Portal ↗</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

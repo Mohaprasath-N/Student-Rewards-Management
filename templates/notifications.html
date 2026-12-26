@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Student Rewards Management{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size: 1.6rem; color: var(--navy); margin-bottom: 1.5rem;">Notifications &amp; Alerts</h1>
+
+{% if notifs %}
+<div style="display: flex; flex-direction: column; gap: 0.85rem;">
+  {% for n in notifs %}
+  <div class="alert alert-{% if n.notif_type == 'warning' %}warning{% elif n.notif_type == 'success' %}success{% else %}info{% endif %}" style="margin-bottom: 0;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+      <strong>{{ n.title }}</strong>
+      <small>{{ n.created_at }}</small>
+    </div>
+    <div>{{ n.message }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+  <p style="color: var(--text-muted);">You have no notifications right now.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Explore Scholarships — Student Rewards Management{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin-bottom: 1.5rem;">
+    <h1 style="color: var(--navy); font-size: 1.75rem;">Explore All Scholarships</h1>
+    <p style="color: var(--text-muted); font-size: 0.93rem;">
+      Central directory of scholarships. Entries marked "(Demo)" are hackathon demonstration data.
+    </p>
+  </div>
+
+  <form method="GET" class="card" style="margin-bottom: 1.75rem;">
+    <div class="grid-4" style="margin-bottom: 1rem;">
+      <div>
+        <label class="form-label">Search Name / Org</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search scholarships..." />
+      </div>
+      <div>
+        <label class="form-label">Category</label>
+        <select name="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label">State</label>
+        <select name="state" class="form-control">
+          <option value="">All States</option>
+          {% for s in states %}
+          <option value="{{ s }}" {% if filters.state == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Education Level</label>
+        <select name="level" class="form-control">
+          <option value="">All Levels</option>
+          <option value="Undergraduate" {% if filters.level == 'Undergraduate' %}selected{% endif %}>Undergraduate</option>
+          <option value="Postgraduate" {% if filters.level == 'Postgraduate' %}selected{% endif %}>Postgraduate</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Max Family Income (₹)</label>
+        <input type="number" name="income" value="{{ filters.income }}" class="form-control" placeholder="e.g. 250000" />
+      </div>
+      <div>
+        <label class="form-label">Deadline</label>
+        <select name="deadline" class="form-control">
+          <option value="">Any Deadline</option>
+          <option value="7" {% if filters.deadline == '7' %}selected{% endif %}>Within 7 days</option>
+          <option value="14" {% if filters.deadline == '14' %}selected{% endif %}>Within 14 days</option>
+          <option value="30" {% if filters.deadline == '30' %}selected{% endif %}>Within 30 days</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Eligibility Status</label>
+        <select name="eligibility" class="form-control">
+          <option value="">All</option>
+          <option value="eligible" {% if filters.eligibility == 'eligible' %}selected{% endif %}>Eligible</option>
+          <option value="potential" {% if filters.eligibility == 'potential' %}selected{% endif %}>Potentially Eligible</option>
+          <option value="not_eligible" {% if filters.eligibility == 'not_eligible' %}selected{% endif %}>Not Eligible</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Sort By</label>
+        <select name="sort" class="form-control">
+          <option value="deadline" {% if filters.sort == 'deadline' %}selected{% endif %}>Deadline Approaching</option>
+          <option value="amount" {% if filters.sort == 'amount' %}selected{% endif %}>Highest Financial Assistance</option>
+          <option value="recent" {% if filters.sort == 'recent' %}selected{% endif %}>Recently Added</option>
+        </select>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+      <a href="{{ url_for('scholarships') }}" class="btn btn-outline btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <div class="grid-2">
+    {% for item in items %}
+    {% set sch = item.sch %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.65rem;">
+          <span class="badge badge-blue">{{ sch.category }}</span>
+          <span class="badge {{ item.badge.class }}">{{ item.badge.label }}</span>
+        </div>
+        <h3 style="color: var(--navy); font-size: 1.12rem; margin-bottom: 0.25rem;">{{ sch.name }}</h3>
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.85rem;">{{ sch.organization }}</div>
+
+        <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.86rem; margin-bottom: 0.85rem;">
+          <div><strong>Assistance:</strong> {{ sch.amount_display }}</div>
+          <div><strong>Income Limit:</strong> {% if sch.income_limit > 0 %}₹{{ "{:,}".format(sch.income_limit) }}{% else %}No Limit{% endif %}</div>
+          <div><strong>Deadline:</strong> {{ sch.deadline }}</div>
+        </div>
+
+        <p style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.85rem;">{{ sch.eligibility_summary }}</p>
+
+        {% if item.elig %}
+        <div style="margin-bottom: 0.85rem;">
+          <span class="badge badge-{{ item.elig.color }}">{{ item.elig.label }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; padding-top: 0.85rem; border-top: 1px solid var(--border);">
+        <a href="{{ url_for('scholarship_detail', sch_id=sch.id) }}" class="btn btn-primary btn-sm">View Details</a>
+        <a href="{{ url_for('scholarship_detail', sch_id=sch.id) }}#eligibility" class="btn btn-outline btn-sm">Check Eligibility</a>
+        {% if current_user and current_user.role == 'student' %}
+          <button type="button"
+            class="btn btn-sm {% if item.is_saved %}btn-secondary{% else %}btn-outline{% endif %}"
+            onclick="toggleSaveScholarship({{ sch.id }}, this)">
+            {% if item.is_saved %}Saved ✓{% else %}Save Scholarship{% endif %}
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center;">
+      <p style="color: var(--text-muted);">No scholarships match your current filters.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

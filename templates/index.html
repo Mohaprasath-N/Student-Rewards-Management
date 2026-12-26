@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Student Rewards Management — Find it. Check it. Apply in time.{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="badge badge-blue" style="margin-bottom: 1rem;">Find it. Check it. Apply in time.</span>
+  <h1>Never Miss a Scholarship Due to Deadlines or Missing Documents</h1>
+  <p>
+    Discover verified scholarships, check your exact eligibility, prepare required documents with official guidance,
+    and track your application verification from start to finish.
+  </p>
+  <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+    <a href="{{ url_for('scholarships') }}" class="btn btn-primary">Explore Scholarships</a>
+    <a href="{{ url_for('register') }}" class="btn btn-secondary">Get Started</a>
+  </div>
+</section>
+
+<section class="container">
+  <div class="grid-3" style="margin-bottom: 3rem;">
+    <div class="stat-card" style="text-align: center;">
+      <div class="stat-label">Scholarships Listed (Demo)</div>
+      <div class="stat-value">{{ total_scholarships }}+</div>
+    </div>
+    <div class="stat-card" style="text-align: center;">
+      <div class="stat-label">Scholarship Categories</div>
+      <div class="stat-value">{{ categories_count }}</div>
+    </div>
+    <div class="stat-card" style="text-align: center;">
+      <div class="stat-label">Students Helped (Demo)</div>
+      <div class="stat-value">1,250+</div>
+    </div>
+  </div>
+
+  <h2 style="text-align: center; color: var(--navy); margin-bottom: 1.5rem;">Core Platform Capabilities</h2>
+  <div class="grid-3" style="margin-bottom: 3.5rem;">
+    <div class="card">
+      <span class="badge badge-blue" style="margin-bottom: 0.75rem;">01</span>
+      <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Smart Scholarship Finder</h3>
+      <p style="color: var(--text-muted); font-size: 0.93rem;">
+        Filter scholarships by state, category, income limit, education level, and eligibility status with clear rules.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge badge-green" style="margin-bottom: 0.75rem;">02</span>
+      <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Document Readiness Checker</h3>
+      <p style="color: var(--text-muted); font-size: 0.93rem;">
+        Interactive checklists, official government document guides, and our "Can I Still Make It?" timeline analyzer.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge badge-orange" style="margin-bottom: 0.75rem;">03</span>
+      <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Deadline Alert System</h3>
+      <p style="color: var(--text-muted); font-size: 0.93rem;">
+        Automatic 14-day, 7-day, 2-day, and deadline-day reminders plus instant alerts when administrators update dates.
+      </p>
+    </div>
+  </div>
+
+  <div id="how-it-works" class="card" style="margin-bottom: 3rem;">
+    <h2 style="text-align: center; color: var(--navy); margin-bottom: 1.5rem;">How It Works</h2>
+    <div class="grid-4">
+      <div style="text-align: center; padding: 0.75rem;">
+        <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 1</div>
+        <h4 style="color: var(--navy);">Discover</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Browse central, state, merit, sports, and corporate scholarships.</p>
+      </div>
+      <div style="text-align: center; padding: 0.75rem;">
+        <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 2</div>
+        <h4 style="color: var(--navy);">Check</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">See exact eligibility results and clear reasons for any failed criteria.</p>
+      </div>
+      <div style="text-align: center; padding: 0.75rem;">
+        <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 3</div>
+        <h4 style="color: var(--navy);">Prepare</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Tick off documents and get official help for any missing certificates.</p>
+      </div>
+      <div style="text-align: center; padding: 0.75rem;">
+        <div class="badge badge-green" style="margin-bottom: 0.5rem;">Step 4</div>
+        <h4 style="color: var(--navy);">Apply</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Apply on official portals before the deadline and track verification.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="about" class="card" style="text-align: center; background: var(--soft-blue-bg); border-color: #bfdbfe;">
+    <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Our Core Mission</h3>
+    <p style="color: var(--navy-accent); max-width: 720px; margin: 0 auto;">
+      No student should miss a scholarship opportunity because of a missed deadline, missing document, or confusing eligibility requirement.
+    </p>
+  </div>
+</section>
+{% endblock %}

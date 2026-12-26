@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Rewards Management — Find it. Check it. Apply in time.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css" />
+  <style>
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .hidden { display: none !important; }
+    .nav-btn { background: none; border: none; font: inherit; color: var(--text-main); font-weight: 500; cursor: pointer; padding: 0.25rem 0.4rem; }
+    .nav-btn:hover { color: var(--soft-blue); }
+    .sidebar-btn { width: 100%; text-align: left; background: none; border: none; font: inherit; padding: 0.68rem 0.95rem; border-radius: 8px; color: var(--text-main); font-weight: 500; font-size: 0.92rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .sidebar-btn:hover, .sidebar-btn.active { background: var(--soft-blue-bg); color: var(--navy-accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <button class="brand" style="background:none;border:none;cursor:pointer;" onclick="showView('home')">
+      <span class="brand-icon">SR</span>
+      <span>Student Rewards Management</span>
+    </button>
+
+    <ul class="nav-links">
+      <li><button class="nav-btn" onclick="showView('home')">Home</button></li>
+      <li><button class="nav-btn" onclick="showView('scholarships')">Scholarships</button></li>
+      <li><button class="nav-btn" onclick="showView('gov-exams')">Gov Exams</button></li>
+      <li><button class="nav-btn" onclick="showView('internships')">Internships</button></li>
+      <li><button class="nav-btn" onclick="showView('home', 'how-it-works')">How It Works</button></li>
+      <li><button class="nav-btn" onclick="showView('home', 'about')">About</button></li>
+    </ul>
+
+    <div class="nav-actions" id="nav-actions"></div>
+  </nav>
+
+  <!-- MAIN SHELL -->
+  <div id="app-shell" class="app-shell">
+    <!-- STUDENT SIDEBAR (visible when logged in as student) -->
+    <aside id="student-sidebar" class="sidebar hidden">
+      <div style="margin-bottom: 1.25rem; padding: 0 0.5rem;">
+        <div id="sidebar-user-name" style="font-weight: 700; color: var(--navy);"></div>
+        <div id="sidebar-user-college" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li><button class="sidebar-btn" data-view="dashboard" onclick="showView('dashboard')">Dashboard</button></li>
+        <li><button class="sidebar-btn" data-view="scholarships" onclick="showView('scholarships')">Explore Scholarships</button></li>
+        <li><button class="sidebar-btn" data-view="saved" onclick="showView('saved')">My Saved Scholarships</button></li>
+        <li><button class="sidebar-btn" data-view="checklist" onclick="showView('checklist')">Document Checklist</button></li>
+        <li><button class="sidebar-btn" data-view="eligibility" onclick="showView('eligibility')">Eligibility Checker</button></li>
+        <li><button class="sidebar-btn" data-view="tracker" onclick="showView('tracker')">Application Tracker</button></li>
+        <li>
+          <button class="sidebar-btn" data-view="notifications" onclick="showView('notifications')">
+            <span>Notifications</span>
+            <span id="sidebar-notif-badge" class="badge badge-red hidden">0</span>
+          </button>
+        </li>
+        <li><button class="sidebar-btn" data-view="gov-exams" onclick="showView('gov-exams')">Gov Exams</button></li>
+        <li><button class="sidebar-btn" data-view="internships" onclick="showView('internships')">Internships</button></li>
+        <li><button class="sidebar-btn" data-view="profile" onclick="showView('profile')">My Profile</button></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-area" style="flex: 1; width: 100%;">
+      <div id="toast-box" class="container" style="padding-bottom: 0;"></div>
+
+      <!-- 1. HOME / LANDING -->
+      <section id="view-home" class="view-section active">
+        <div class="hero">
+          <span class="badge badge-blue" style="margin-bottom: 1rem;">Find it. Check it. Apply in time.</span>
+          <h1>Never Miss a Scholarship Due to Deadlines or Missing Documents</h1>
+          <p>
+            Discover verified scholarships, check your exact eligibility, prepare required documents with official guidance,
+            and track your application verification from start to finish.
+          </p>
+          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="showView('scholarships')">Explore Scholarships</button>
+            <button class="btn btn-secondary" onclick="showView('register')">Get Started</button>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="grid-3" style="margin-bottom: 3rem;">
+            <div class="stat-card" style="text-align: center;">
+              <div class="stat-label">Scholarships Listed (Demo)</div>
+              <div class="stat-value" id="home-stat-sch">8+</div>
+            </div>
+            <div class="stat-card" style="text-align: center;">
+              <div class="stat-label">Scholarship Categories</div>
+              <div class="stat-value">8</div>
+            </div>
+            <div class="stat-card" style="text-align: center;">
+              <div class="stat-label">Students Helped (Demo)</div>
+              <div class="stat-value">1,250+</div>
+            </div>
+          </div>
+
+          <h2 style="text-align: center; color: var(--navy); margin-bottom: 1.5rem;">Core Platform Capabilities</h2>
+          <div class="grid-3" style="margin-bottom: 3.5rem;">
+            <div class="card">
+              <span class="badge badge-blue" style="margin-bottom: 0.75rem;">01</span>
+              <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Smart Scholarship Finder</h3>
+              <p style="color: var(--text-muted); font-size: 0.93rem;">Filter scholarships by state, category, income limit, education level, and eligibility status.</p>
+            </div>
+            <div class="card">
+              <span class="badge badge-green" style="margin-bottom: 0.75rem;">02</span>
+              <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Document Readiness Checker</h3>
+              <p style="color: var(--text-muted); font-size: 0.93rem;">Interactive checklists, official government document guides, and our "Can I Still Make It?" analyzer.</p>
+            </div>
+            <div class="card">
+              <span class="badge badge-orange" style="margin-bottom: 0.75rem;">03</span>
+              <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Deadline Alert System</h3>
+              <p style="color: var(--text-muted); font-size: 0.93rem;">Automatic 14-day, 7-day, 2-day, and deadline-day reminders plus instant admin update alerts.</p>
+            </div>
+          </div>
+
+          <div id="how-it-works" class="card" style="margin-bottom: 3rem;">
+            <h2 style="text-align: center; color: var(--navy); margin-bottom: 1.5rem;">How It Works</h2>
+            <div class="grid-4">
+              <div style="text-align: center; padding: 0.75rem;">
+                <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 1</div>
+                <h4 style="color: var(--navy);">Discover</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Browse central, state, merit, sports, and corporate scholarships.</p>
+              </div>
+              <div style="text-align: center; padding: 0.75rem;">
+                <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 2</div>
+                <h4 style="color: var(--navy);">Check</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">See exact eligibility results and clear reasons for any failed criteria.</p>
+              </div>
+              <div style="text-align: center; padding: 0.75rem;">
+                <div class="badge badge-blue" style="margin-bottom: 0.5rem;">Step 3</div>
+                <h4 style="color: var(--navy);">Prepare</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Tick off documents and get official help for any missing certificates.</p>
+              </div>
+              <div style="text-align: center; padding: 0.75rem;">
+                <div class="badge badge-green" style="margin-bottom: 0.5rem;">Step 4</div>
+                <h4 style="color: var(--navy);">Apply</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Apply on official portals before the deadline and track verification.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="about" class="card" style="text-align: center; background: var(--soft-blue-bg); border-color: #bfdbfe;">
+            <h3 style="color: var(--navy); margin-bottom: 0.5rem;">Our Core Mission</h3>
+            <p style="color: var(--navy-accent); max-width: 720px; margin: 0 auto;">
+              No student should miss a scholarship opportunity because of a missed deadline, missing document, or confusing eligibility requirement.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LOGIN -->
+      <section id="view-login" class="view-section">
+        <div class="container" style="max-width: 500px;">
+          <div class="card">
+            <h2 style="color: var(--navy); margin-bottom: 0.35rem;">Welcome Back</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Sign in to your student or administrator account.</p>
+            <form onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="login-email" class="form-control" required placeholder="student@college.edu" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="login-password" class="form-control" required placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+            <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+              <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.65rem;">
+                Hackathon Quick-Fill Demo Accounts:
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('anu@student.edu','student123')">Anu (Ready)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('karthik@student.edu','student123')">Karthik (Urgent Doc)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('meena@student.edu','student123')">Meena (Not Eligible)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="quickLogin('admin@studentrewards.edu','admin123')">Admin</button>
+              </div>
+            </div>
+            <p style="text-align: center; margin-top: 1.25rem; font-size: 0.88rem; color: var(--text-muted);">
+              New student? <button class="nav-btn" style="color:var(--soft-blue);" onclick="showView('register')">Create an account</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. REGISTER -->
+      <section id="view-register" class="view-section">
+        <div class="container" style="max-width: 760px;">
+          <div class="card">
+            <h2 style="color: var(--navy); margin-bottom: 0.35rem;">Create Your Student Profile</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Your details are kept private and used only to check scholarship eligibility.</p>
+            <form onsubmit="handleRegister(event)">
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Full Name *</label><input id="reg-name" class="form-control" required /></div>
+                <div class="form-group"><label class="form-label">Email Address *</label><input id="reg-email" type="email" class="form-control" required /></div>
+                <div class="form-group"><label class="form-label">Password *</label><input id="reg-pass" type="password" class="form-control" required minlength="6" /></div>
+                <div class="form-group"><label class="form-label">State</label><input id="reg-state" class="form-control" placeholder="e.g. Tamil Nadu" /></div>
+                <div class="form-group"><label class="form-label">District</label><input id="reg-district" class="form-control" placeholder="e.g. Coimbatore" /></div>
+                <div class="form-group"><label class="form-label">College Name</label><input id="reg-college" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Course &amp; Degree</label><input id="reg-course" class="form-control" placeholder="e.g. B.E. Computer Science" /></div>
+                <div class="form-group"><label class="form-label">Year of Study</label><input id="reg-year" class="form-control" placeholder="e.g. 2nd Year" /></div>
+                <div class="form-group"><label class="form-label">Family Annual Income (₹)</label><input id="reg-income" type="number" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Academic Percentage (%)</label><input id="reg-pct" type="number" step="0.1" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Category</label><input id="reg-cat" class="form-control" placeholder="General / OBC / BC / SC / ST" /></div>
+                <div class="form-group"><label class="form-label">Sports Achievements</label><input id="reg-sports" class="form-control" placeholder="Optional" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Register &amp; Go to Dashboard</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. STUDENT DASHBOARD -->
+      <section id="view-dashboard" class="view-section main-content"></section>
+
+      <!-- 5. EXPLORE SCHOLARSHIPS -->
+      <section id="view-scholarships" class="view-section container"></section>
+
+      <!-- 6. SCHOLARSHIP DETAIL -->
+      <section id="view-detail" class="view-section container"></section>
+
+      <!-- 7. SAVED SCHOLARSHIPS -->
+      <section id="view-saved" class="view-section main-content"></section>
+
+      <!-- 8. DOCUMENT CHECKLIST -->
+      <section id="view-checklist" class="view-section main-content"></section>
+
+      <!-- 9. ELIGIBILITY CHECKER -->
+      <section id="view-eligibility" class="view-section main-content"></section>
+
+      <!-- 10. APPLICATION TRACKER -->
+      <section id="view-tracker" class="view-section main-content"></section>
+
+      <!-- 11. NOTIFICATIONS -->
+      <section id="view-notifications" class="view-section main-content"></section>
+
+      <!-- 12. PROFILE -->
+      <section id="view-profile" class="view-section main-content"></section>
+
+      <!-- 13. ADMIN DASHBOARD -->
+      <section id="view-admin" class="view-section container"></section>
+
+      <!-- 14. GOV EXAMS -->
+      <section id="view-gov-exams" class="view-section container"></section>
+
+      <!-- 15. INTERNSHIPS -->
+      <section id="view-internships" class="view-section container"></section>
+    </main>
+  </div>
+
+  <script src="static/js/gov-exams.js"></script>
+  <script src="static/js/internships.js"></script>
+
+  <script>
+    const STORAGE_KEY = "srm_spa_db_v2";
+
+    function addDaysStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    function daysUntil(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + "T00:00:00");
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDeadlineBadge(daysLeft) {
+      if (daysLeft < 0) return { label: "Expired", cls: "badge-red" };
+      if (daysLeft === 0) return { label: "Deadline Today!", cls: "badge-red" };
+      if (daysLeft <= 2) return { label: `${daysLeft}d left (Critical)`, cls: "badge-red" };
+      if (daysLeft <= 7) return { label: `${daysLeft}d left (Approaching)`, cls: "badge-orange" };
+      if (daysLeft <= 14) return { label: `${daysLeft}d left (Reminder)`, cls: "badge-orange" };
+      return { label: `${daysLeft} days left`, cls: "badge-blue" };
+    }
+
+    function getInitialDB() {
+      const today = addDaysStr(0);
+      return {
+        currentUserId: null,
+        users: [
+          { id: 1, full_name: "Admin Coordinator", email: "admin@studentrewards.edu", password: "admin123", role: "admin", state: "Tamil Nadu", district: "Chennai", college_name: "Student Rewards Portal", course_degree: "Administration", year_of_study: "Staff", family_income: 0, academic_percentage: 100, category: "General", sports_achievements: "" },
+          { id: 2, full_name: "Anu Priya", email: "anu@student.edu", password: "student123", role: "student", state: "Tamil Nadu", district: "Coimbatore", college_name: "PSG College of Technology", course_degree: "B.E. Computer Science", year_of_study: "2nd Year", family_income: 180000, academic_percentage: 88.5, category: "BC", sports_achievements: "District Level Badminton Runner-up" },
+          { id: 3, full_name: "Karthik Rajan", email: "karthik@student.edu", password: "student123", role: "student", state: "Tamil Nadu", district: "Madurai", college_name: "Thiagarajar College of Engineering", course_degree: "B.Tech Information Technology", year_of_study: "3rd Year", family_income: 150000, academic_percentage: 82.0, category: "MBC", sports_achievements: "" },
+          { id: 4, full_name: "Meena Kumari", email: "meena@student.edu", password: "student123", role: "student", state: "Karnataka", district: "Bengaluru", college_name: "RV College of Engineering", course_degree: "B.E. Electronics", year_of_study: "1st Year", family_income: 450000, academic_percentage: 91.0, category: "General", sports_achievements: "" }
+        ],
+        docGuides: [
+          { id: 1, doc_name: "Income Certificate", why_required: "Verifies family annual income for need-based scholarships.", where_to_apply: "TN e-Sevai / State e-District Portal", official_website: "https://www.tnesevai.tn.gov.in/citizen/portallogin.aspx", procedure_steps: "1. Visit TN e-Sevai portal.\n2. Upload Aadhaar & Ration Card.\n3. VAO/Tahsildar verification.", estimated_days: 15 },
+          { id: 2, doc_name: "Community Certificate", why_required: "Certifies social category (SC/ST/OBC/BC/MBC).", where_to_apply: "TN e-Sevai / State Revenue Department", official_website: "https://www.tnesevai.tn.gov.in/citizen/portallogin.aspx", procedure_steps: "1. Apply online via TN e-Sevai.\n2. Attach parent community certificate.", estimated_days: 14 },
+          { id: 3, doc_name: "Aadhaar Card", why_required: "Primary identity & DBT bank seeding.", where_to_apply: "UIDAI / Aadhaar Seva Kendra", official_website: "https://uidai.gov.in/", procedure_steps: "1. Visit Aadhaar Seva Kendra for e-KYC.", estimated_days: 10 },
+          { id: 4, doc_name: "Bank Passbook", why_required: "Verifies Aadhaar-seeded bank account for DBT.", where_to_apply: "Your Bank Branch", official_website: "https://npci.org.in/", procedure_steps: "1. Request NPCI Aadhaar seeding at branch.", estimated_days: 5 },
+          { id: 5, doc_name: "College Bonafide Certificate", why_required: "Confirms current enrollment in the institution.", where_to_apply: "College Administrative Office", official_website: "https://scholarships.gov.in/", procedure_steps: "1. Request signed Bonafide from Principal/Registrar.", estimated_days: 3 },
+          { id: 6, doc_name: "Previous Year Marksheet", why_required: "Proves academic merit and minimum percentage.", where_to_apply: "University Exam Cell / DigiLocker", official_website: "https://www.digilocker.gov.in/", procedure_steps: "1. Download from DigiLocker or Exam Cell.", estimated_days: 2 },
+          { id: 7, doc_name: "Sports Certificate", why_required: "Validates District/State/National sports achievement.", where_to_apply: "District Sports Office", official_website: "https://yas.nic.in/", procedure_steps: "1. Collect merit certificate & get Physical Director endorsement.", estimated_days: 7 },
+          { id: 8, doc_name: "Disability Certificate", why_required: "Certifies benchmark disability (UDID).", where_to_apply: "Swavlamban / UDID Portal", official_website: "https://www.swavlambancard.gov.in/", procedure_steps: "1. Register on UDID portal & attend Medical Board.", estimated_days: 21 }
+        ],
+        scholarships: [
+          { id: 1, name: "Post Matric Scholarship for Minorities & BC/MBC (Demo)", organization: "State Directorate of Collegiate Education", category: "State Government Scholarships", amount: 25000, amount_display: "₹25,000 / year", state_eligibility: "Tamil Nadu", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 60, income_limit: 250000, category_eligibility: "BC,MBC,SC,ST,OBC", sports_required: false, eligibility_summary: "For Tamil Nadu students in UG courses with family income ≤ ₹2,50,000 and ≥60% marks.", required_documents: ["Aadhaar Card", "Income Certificate", "Community Certificate", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(10), college_verification_deadline: addDaysStr(15), official_website: "https://scholarships.gov.in/", application_instructions: "1. Register on Scholarship Portal.\n2. Complete Aadhaar e-KYC.\n3. Upload PDFs & submit.", youtube_embed_url: "", last_verified_date: today },
+          { id: 2, name: "Central Sector Scheme of Scholarships (Demo)", organization: "Ministry of Education", category: "Central Government Scholarships", amount: 20000, amount_display: "₹20,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 80, income_limit: 450000, category_eligibility: "All", sports_required: false, eligibility_summary: "Merit-cum-means scholarship for students with ≥80% marks and family income ≤ ₹4,50,000.", required_documents: ["Aadhaar Card", "Income Certificate", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(6), college_verification_deadline: addDaysStr(12), official_website: "https://scholarships.gov.in/", application_instructions: "1. Visit NSP.\n2. Select Central Sector Scheme.\n3. Submit before deadline.", youtube_embed_url: "", last_verified_date: today },
+          { id: 3, name: "AICTE Pragati / Technical Education Scholarship (Demo)", organization: "AICTE", category: "Education Scholarships", amount: 50000, amount_display: "₹50,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "B.E.,B.Tech,Engineering", min_percentage: 65, income_limit: 800000, category_eligibility: "All", sports_required: false, eligibility_summary: "For students in AICTE-approved technical courses with family income ≤ ₹8,00,000.", required_documents: ["Aadhaar Card", "Income Certificate", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(2), college_verification_deadline: addDaysStr(7), official_website: "https://www.aicte-india.org/", application_instructions: "1. Apply via NSP under AICTE schemes.\n2. Upload admission letter.", youtube_embed_url: "", last_verified_date: today },
+          { id: 4, name: "National Merit-Based Academic Excellence Award (Demo)", organization: "National Higher Education Foundation", category: "Merit-Based Scholarships", amount: 35000, amount_display: "₹35,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 85, income_limit: 0, category_eligibility: "All", sports_required: false, eligibility_summary: "Purely merit-based scholarship for students scoring ≥85%.", required_documents: ["Aadhaar Card", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(14), college_verification_deadline: addDaysStr(20), official_website: "https://scholarships.gov.in/", application_instructions: "1. Upload verified marksheet and bonafide certificate.", youtube_embed_url: "", last_verified_date: today },
+          { id: 5, name: "State Sports Talent Encouragement Scholarship (Demo)", organization: "Dept. of Youth Affairs & Sports", category: "Sports Scholarships", amount: 30000, amount_display: "₹30,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 50, income_limit: 0, category_eligibility: "All", sports_required: true, eligibility_summary: "For students with District, State, or National sports achievements.", required_documents: ["Aadhaar Card", "College Bonafide Certificate", "Sports Certificate", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(25), college_verification_deadline: addDaysStr(30), official_website: "https://yas.nic.in/", application_instructions: "1. Upload attested Sports Achievement Certificate.", youtube_embed_url: "", last_verified_date: today },
+          { id: 6, name: "EWS Need-Based Grant (Demo)", organization: "Ministry of Social Justice", category: "Need-Based Scholarships", amount: 40000, amount_display: "₹40,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 55, income_limit: 200000, category_eligibility: "All", sports_required: false, eligibility_summary: "Supports students from families with annual income ≤ ₹2,00,000.", required_documents: ["Aadhaar Card", "Income Certificate", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(10), college_verification_deadline: addDaysStr(15), official_website: "https://scholarships.gov.in/", application_instructions: "1. Obtain valid Income Certificate.\n2. Submit online.", youtube_embed_url: "", last_verified_date: today },
+          { id: 7, name: "TechCorp India Future Engineers Scholarship (Demo)", organization: "TechCorp CSR Foundation", category: "Private and Corporate Scholarships", amount: 75000, amount_display: "₹75,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "B.E.,B.Tech,Computer Science,Information Technology", min_percentage: 75, income_limit: 600000, category_eligibility: "All", sports_required: false, eligibility_summary: "Corporate CSR scholarship for Engineering & IT students (≥75%, income ≤ ₹6,00,000).", required_documents: ["Aadhaar Card", "Income Certificate", "College Bonafide Certificate", "Previous Year Marksheet", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(35), college_verification_deadline: "", official_website: "https://www.aicte-india.org/", application_instructions: "1. Complete CSR form.\n2. Attend online interview.", youtube_embed_url: "", last_verified_date: today },
+          { id: 8, name: "Inclusive Higher Education Disability Support (Demo)", organization: "Dept. of Empowerment of Persons with Disabilities", category: "Government Scholarships", amount: 45000, amount_display: "₹45,000 / year", state_eligibility: "All India", education_level: "Undergraduate", course_eligibility: "All", min_percentage: 50, income_limit: 250000, category_eligibility: "All", sports_required: false, eligibility_summary: "Supports students with benchmark disabilities (UDID).", required_documents: ["Aadhaar Card", "Income Certificate", "Disability Certificate", "College Bonafide Certificate", "Bank Passbook"], opening_date: addDaysStr(-20), deadline: addDaysStr(45), college_verification_deadline: addDaysStr(50), official_website: "https://www.swavlambancard.gov.in/", application_instructions: "1. Link UDID number and upload certificates.", youtube_embed_url: "", last_verified_date: today }
+        ],
+        saved: [
+          { user_id: 2, scholarship_id: 1 },
+          { user_id: 3, scholarship_id: 1 },
+          { user_id: 4, scholarship_id: 1 }
+        ],
+        userDocs: {
+          "2_1": { "Aadhaar Card": true, "Income Certificate": true, "Community Certificate": true, "College Bonafide Certificate": true, "Previous Year Marksheet": true, "Bank Passbook": true },
+          "3_1": { "Aadhaar Card": true, "Income Certificate": false, "Community Certificate": true, "College Bonafide Certificate": true, "Previous Year Marksheet": true, "Bank Passbook": true }
+        },
+        applications: [
+          { id: 1, user_id: 2, scholarship_id: 4, student_status: "Submitted", student_date: today, student_remarks: "Submitted with verified docs", college_status: "Verified", college_date: today, college_remarks: "Verified by Nodal Officer", district_status: "Pending", district_date: "", district_remarks: "Awaiting District Officer review", updated_at: today }
+        ],
+        deadlineHistory: [],
+        notifications: [
+          { id: 1, user_id: 3, title: "Urgent Document Warning", message: "Income Certificate (est. 15 days) may take longer than the 10 days remaining for Post Matric Scholarship.", type: "warning", is_read: false, created_at: today },
+          { id: 2, user_id: 2, title: "Ready to Apply!", message: "All 6 required documents are ready for Post Matric Scholarship.", type: "success", is_read: false, created_at: today }
+        ]
+      };
+    }
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const init = getInitialDB();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+        return init;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function getCurrentUser(db) {
+      return db.users.find(u => u.id === db.currentUserId) || null;
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-box");
+      box.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 4000);
+    }
+
+    function getDocStatus(db, userId, sch) {
+      const key = `${userId}_${sch.id}`;
+      const map = db.userDocs[key] || {};
+      const available = sch.required_documents.filter(d => !!map[d]);
+      const missing = sch.required_documents.filter(d => !map[d]);
+      const pct = sch.required_documents.length ? Math.round((available.length / sch.required_documents.length) * 100) : 100;
+      return { required: sch.required_documents, map, available, missing, pct };
+    }
+
+    function checkEligibility(user, sch, missingDocs) {
+      const reasons = [];
+      let failed = false, missingInfo = false;
+
+      if (sch.state_eligibility && sch.state_eligibility.toLowerCase() !== "all india") {
+        if (!user.state) { missingInfo = true; reasons.push({ cond: "State Residency", passed: null, detail: `Unable to determine: State missing (Required: ${sch.state_eligibility}).` }); }
+        else if (user.state.toLowerCase() !== sch.state_eligibility.toLowerCase()) { failed = true; reasons.push({ cond: "State Residency", passed: false, detail: `Required: ${sch.state_eligibility}. Your state: ${user.state}.` }); }
+        else reasons.push({ cond: "State Residency", passed: true, detail: `Matches required state (${sch.state_eligibility}).` });
+      }
+      if (sch.income_limit > 0) {
+        if (user.family_income === null || user.family_income === "" || user.family_income === undefined) { missingInfo = true; reasons.push({ cond: "Family Annual Income", passed: null, detail: `Unable to determine: Income missing (Limit: ₹${sch.income_limit.toLocaleString()}).` }); }
+        else if (Number(user.family_income) > sch.income_limit) { failed = true; const ex = Number(user.family_income) - sch.income_limit; reasons.push({ cond: "Family Annual Income", passed: false, detail: `Limit: ₹${sch.income_limit.toLocaleString()}. Your Income: ₹${Number(user.family_income).toLocaleString()}. Exceeds by ₹${ex.toLocaleString()}.` }); }
+        else reasons.push({ cond: "Family Annual Income", passed: true, detail: `Within ₹${sch.income_limit.toLocaleString()} limit.` });
+      }
+      if (sch.min_percentage > 0) {
+        if (!user.academic_percentage) { missingInfo = true; reasons.push({ cond: "Academic Marks", passed: null, detail: `Unable to determine: Percentage missing (Min: ${sch.min_percentage}%).` }); }
+        else if (Number(user.academic_percentage) < sch.min_percentage) { failed = true; reasons.push({ cond: "Academic Marks", passed: false, detail: `Minimum required: ${sch.min_percentage}%. Your score: ${user.academic_percentage}%.` }); }
+        else reasons.push({ cond: "Academic Marks", passed: true, detail: `Your score (${user.academic_percentage}%) meets ${sch.min_percentage}% requirement.` });
+      }
+      if (sch.category_eligibility && sch.category_eligibility.toLowerCase() !== "all") {
+        const allowed = sch.category_eligibility.split(",").map(s => s.trim().toLowerCase());
+        if (!user.category) { missingInfo = true; reasons.push({ cond: "Category", passed: null, detail: `Unable to determine: Category missing.` }); }
+        else if (!allowed.includes(user.category.toLowerCase())) { failed = true; reasons.push({ cond: "Category", passed: false, detail: `Eligible: ${sch.category_eligibility}. Your category: ${user.category}.` }); }
+        else reasons.push({ cond: "Category", passed: true, detail: `Category (${user.category}) is eligible.` });
+      }
+      if (sch.sports_required) {
+        if (!user.sports_achievements) { failed = true; reasons.push({ cond: "Sports Achievement", passed: false, detail: "Requires recognized sports achievement." }); }
+        else reasons.push({ cond: "Sports Achievement", passed: true, detail: `Verified: ${user.sports_achievements}.` });
+      }
+
+      if (failed) return { status: "not_eligible", label: "Not Eligible", color: "red", reasons };
+      if (missingInfo) return { status: "unable", label: "Unable to Determine", color: "orange", reasons };
+      if (missingDocs && missingDocs.length > 0) return { status: "potential", label: "Potentially Eligible – Documents Missing", color: "orange", reasons };
+      return { status: "eligible", label: "Eligible", color: "green", reasons };
+    }
+
+    function updateChrome() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const navActions = document.getElementById("nav-actions");
+      const sidebar = document.getElementById("student-sidebar");
+
+      if (!user) {
+        sidebar.classList.add("hidden");
+        navActions.innerHTML = `
+          <button class="btn btn-outline btn-sm" onclick="showView('login')">Login</button>
+          <button class="btn btn-primary btn-sm" onclick="showView('register')">Register</button>`;
+      } else if (user.role === "admin") {
+        sidebar.classList.add("hidden");
+        navActions.innerHTML = `
+          <button class="btn btn-secondary btn-sm" onclick="showView('admin')">Admin Panel</button>
+          <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>`;
+      } else {
+        const unread = db.notifications.filter(n => n.user_id === user.id && !n.is_read).length;
+        sidebar.classList.remove("hidden");
+        document.getElementById("sidebar-user-name").textContent = user.full_name;
+        document.getElementById("sidebar-user-college").textContent = user.college_name || "Student Profile";
+        const badge = document.getElementById("sidebar-notif-badge");
+        badge.textContent = unread;
+        badge.classList.toggle("hidden", unread === 0);
+        navActions.innerHTML = `
+          <button class="btn btn-outline btn-sm" onclick="showView('notifications')">Alerts ${unread > 0 ? `<span class="badge badge-red">${unread}</span>` : ""}</button>
+          <button class="btn btn-primary btn-sm" onclick="showView('dashboard')">Dashboard</button>
+          <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>`;
+      }
+    }
+
+    function showView(viewName, param = null) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".sidebar-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+
+      updateChrome();
+
+      if (viewName === "dashboard") renderDashboard();
+      if (viewName === "scholarships") renderScholarships();
+      if (viewName === "detail") renderDetail(param);
+      if (viewName === "saved") renderSaved();
+      if (viewName === "checklist") renderChecklist();
+      if (viewName === "eligibility") renderEligibility();
+      if (viewName === "tracker") renderTracker();
+      if (viewName === "notifications") renderNotifications();
+      if (viewName === "profile") renderProfile();
+      if (viewName === "admin") renderAdmin();
+      if (viewName === "gov-exams" && window.SRM) SRM.renderGovExamsPage("view-gov-exams");
+      if (viewName === "internships" && window.SRM) SRM.renderInternshipsPage("view-internships", getCurrentUser(loadDB()));
+
+      if (viewName === "home" && param) {
+        setTimeout(() => document.getElementById(param)?.scrollIntoView({ behavior: "smooth" }), 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function quickLogin(email, pass) {
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = pass;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const pass = document.getElementById("login-password").value;
+      const db = loadDB();
+      const user = db.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+      if (!user) return showToast("Invalid email or password.", "danger");
+      db.currentUserId = user.id;
+      saveDB(db);
+      showToast(`Welcome back, ${user.full_name}!`, "success");
+      showView(user.role === "admin" ? "admin" : "dashboard");
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const db = loadDB();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      if (db.users.some(u => u.email.toLowerCase() === email)) return showToast("Email already exists.", "danger");
+      const newUser = {
+        id: Date.now(),
+        full_name: document.getElementById("reg-name").value.trim(),
+        email,
+        password: document.getElementById("reg-pass").value,
+        role: "student",
+        state: document.getElementById("reg-state").value.trim(),
+        district: document.getElementById("reg-district").value.trim(),
+        college_name: document.getElementById("reg-college").value.trim(),
+        course_degree: document.getElementById("reg-course").value.trim(),
+        year_of_study: document.getElementById("reg-year").value.trim(),
+        family_income: document.getElementById("reg-income").value ? Number(document.getElementById("reg-income").value) : null,
+        academic_percentage: document.getElementById("reg-pct").value ? Number(document.getElementById("reg-pct").value) : null,
+        category: document.getElementById("reg-cat").value.trim(),
+        sports_achievements: document.getElementById("reg-sports").value.trim()
+      };
+      db.users.push(newUser);
+      db.currentUserId = newUser.id;
+      saveDB(db);
+      showToast("Registration successful!", "success");
+      showView("dashboard");
+    }
+
+    function logoutUser() {
+      const db = loadDB();
+      db.currentUserId = null;
+      saveDB(db);
+      showToast("Logged out.", "info");
+      showView("home");
+    }
+
+    function toggleSave(schId) {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      if (!user) return showView("login");
+      const idx = db.saved.findIndex(s => s.user_id === user.id && s.scholarship_id === schId);
+      if (idx >= 0) { db.saved.splice(idx, 1); showToast("Removed from Saved Scholarships.", "info"); }
+      else { db.saved.push({ user_id: user.id, scholarship_id: schId }); showToast("Saved to My Saved Scholarships!", "success"); }
+      saveDB(db);
+    }
+
+    function toggleDoc(schId, docName, checked) {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const key = `${user.id}_${schId}`;
+      if (!db.userDocs[key]) db.userDocs[key] = {};
+      db.userDocs[key][docName] = checked;
+      saveDB(db);
+    }
+
+    function renderDashboard() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      if (!user) return showView("login");
+      const savedIds = new Set(db.saved.filter(s => s.user_id === user.id).map(s => s.scholarship_id));
+      let matching = 0, eligible = 0, missingDocs = 0, pctSum = 0;
+      const urgent = [], incomplete = [];
+
+      db.scholarships.forEach(sch => {
+        const docInfo = getDocStatus(db, user.id, sch);
+        const elig = checkEligibility(user, sch, docInfo.missing);
+        if (elig.status === "eligible" || elig.status === "potential") matching++;
+        if (elig.status === "eligible") eligible++;
+        const dLeft = daysUntil(sch.deadline);
+        if (dLeft >= 0 && dLeft <= 14) urgent.push({ sch, dLeft, badge: getDeadlineBadge(dLeft) });
+        if (savedIds.has(sch.id)) {
+          missingDocs += docInfo.missing.length;
+          pctSum += docInfo.pct;
+          if (docInfo.missing.length) incomplete.push({ sch, docInfo });
+        }
+      });
+
+      const avgPct = savedIds.size ? Math.round(pctSum / savedIds.size) : 0;
+      const appsCount = db.applications.filter(a => a.user_id === user.id).length;
+
+      document.getElementById("view-dashboard").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+          <div><h1 style="font-size:1.6rem;color:var(--navy);">Student Dashboard</h1><p style="color:var(--text-muted);font-size:0.92rem;">Track matching scholarships, document readiness, and deadlines.</p></div>
+          <button class="btn btn-primary" onclick="showView('scholarships')">Explore Scholarships</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:1.5rem;">
+          <div class="stat-card"><div class="stat-label">Matching Scholarships</div><div class="stat-value">${matching}</div></div>
+          <div class="stat-card"><div class="stat-label">Eligible Scholarships</div><div class="stat-value" style="color:var(--green);">${eligible}</div></div>
+          <div class="stat-card"><div class="stat-label">Scholarships Saved</div><div class="stat-value" style="color:var(--soft-blue);">${savedIds.size}</div></div>
+          <div class="stat-card"><div class="stat-label">Applications in Progress</div><div class="stat-value">${appsCount}</div></div>
+          <div class="stat-card"><div class="stat-label">Missing Documents</div><div class="stat-value" style="color:${missingDocs>0?'var(--orange)':'var(--green)'};">${missingDocs}</div></div>
+          <div class="stat-card"><div class="stat-label">Upcoming Deadlines (≤14d)</div><div class="stat-value" style="color:var(--red);">${urgent.length}</div></div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;"><strong style="color:var(--navy);">Overall Preparation Status</strong><strong>${avgPct}%</strong></div>
+          <div class="progress-track"><div class="progress-fill ${avgPct===100?'green':''}" style="width:${avgPct}%;"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color:var(--navy);margin-bottom:1rem;">Urgent Deadlines</h3>
+            ${urgent.slice(0,5).map(u => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+                <div><button class="nav-btn" style="font-weight:600;color:var(--navy);" onclick="showView('detail',${u.sch.id})">${u.sch.name}</button><div style="font-size:0.82rem;color:var(--text-muted);">Deadline: ${u.sch.deadline}</div></div>
+                <span class="badge ${u.badge.cls}">${u.badge.label}</span>
+              </div>`).join("") || `<p style="color:var(--text-muted);">No urgent deadlines.</p>`}
+          </div>
+          <div class="card">
+            <h3 style="color:var(--navy);margin-bottom:1rem;">Continue Your Preparation</h3>
+            ${incomplete.map(i => `
+              <div style="padding:0.85rem;background:var(--bg-page);border-radius:8px;border:1px solid var(--border);margin-bottom:0.75rem;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;"><strong>${i.sch.name}</strong><span class="badge badge-orange">${i.docInfo.pct}% Ready</span></div>
+                <div style="font-size:0.82rem;color:var(--red);margin-bottom:0.5rem;">Missing: ${i.docInfo.missing.join(", ")}</div>
+                <button class="btn btn-secondary btn-sm" onclick="showView('checklist')">Complete Checklist</button>
+              </div>`).join("") || `<p style="color:var(--text-muted);">All saved scholarships are 100% document-ready!</p>`}
+          </div>
+        </div>`;
+    }
+
+    function renderScholarships() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const savedIds = user ? new Set(db.saved.filter(s => s.user_id === user.id).map(s => s.scholarship_id)) : new Set();
+      const q = (document.getElementById("f-q")?.value || "").toLowerCase();
+      const cat = document.getElementById("f-cat")?.value || "";
+      const sort = document.getElementById("f-sort")?.value || "deadline";
+
+      let list = db.scholarships.filter(s =>
+        (!q || s.name.toLowerCase().includes(q) || s.organization.toLowerCase().includes(q)) &&
+        (!cat || s.category === cat)
+      );
+      if (sort === "amount") list.sort((a,b) => b.amount - a.amount);
+      else list.sort((a,b) => daysUntil(a.deadline) - daysUntil(b.deadline));
+
+      const cats = [...new Set(db.scholarships.map(s => s.category))];
+      document.getElementById("view-scholarships").innerHTML = `
+        <h1 style="color:var(--navy);font-size:1.75rem;margin-bottom:0.35rem;">Explore All Scholarships</h1>
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;">Entries marked "(Demo)" are hackathon demonstration data.</p>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div class="grid-3">
+            <div><label class="form-label">Search</label><input id="f-q" class="form-control" value="${q}" placeholder="Search name..." oninput="renderScholarships()" /></div>
+            <div><label class="form-label">Category</label><select id="f-cat" class="form-control" onchange="renderScholarships()"><option value="">All Categories</option>${cats.map(c=>`<option ${cat===c?'selected':''}>${c}</option>`).join("")}</select></div>
+            <div><label class="form-label">Sort By</label><select id="f-sort" class="form-control" onchange="renderScholarships()"><option value="deadline" ${sort==='deadline'?'selected':''}>Deadline Approaching</option><option value="amount" ${sort==='amount'?'selected':''}>Highest Assistance</option></select></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          ${list.map(sch => {
+            const dLeft = daysUntil(sch.deadline);
+            const badge = getDeadlineBadge(dLeft);
+            const isSaved = savedIds.has(sch.id);
+            const elig = user && user.role === "student" ? checkEligibility(user, sch, getDocStatus(db, user.id, sch).missing) : null;
+            return `
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;"><span class="badge badge-blue">${sch.category}</span><span class="badge ${badge.cls}">${badge.label}</span></div>
+                <h3 style="color:var(--navy);font-size:1.1rem;margin-bottom:0.25rem;">${sch.name}</h3>
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;">${sch.organization}</div>
+                <div style="font-size:0.86rem;margin-bottom:0.75rem;"><strong>Assistance:</strong> ${sch.amount_display} • <strong>Deadline:</strong> ${sch.deadline}</div>
+                <p style="font-size:0.88rem;margin-bottom:0.75rem;">${sch.eligibility_summary}</p>
+                ${elig ? `<div style="margin-bottom:0.75rem;"><span class="badge badge-${elig.color}">${elig.label}</span></div>` : ""}
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;padding-top:0.75rem;border-top:1px solid var(--border);">
+                <button class="btn btn-primary btn-sm" onclick="showView('detail',${sch.id})">View Details</button>
+                ${user && user.role === "student" ? `<button class="btn btn-sm ${isSaved?'btn-secondary':'btn-outline'}" onclick="toggleSave(${sch.id});renderScholarships();">${isSaved?'Saved ✓':'Save Scholarship'}</button>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function renderDetail(schId) {
+      const db = loadDB();
+      const sch = db.scholarships.find(s => s.id === schId);
+      if (!sch) return showView("scholarships");
+      const user = getCurrentUser(db);
+      const dLeft = daysUntil(sch.deadline);
+      const badge = getDeadlineBadge(dLeft);
+      const isSaved = user && db.saved.some(s => s.user_id === user.id && s.scholarship_id === sch.id);
+      const docInfo = user && user.role === "student" ? getDocStatus(db, user.id, sch) : null;
+      const elig = docInfo ? checkEligibility(user, sch, docInfo.missing) : null;
+
+      let makeItHtml = "";
+      if (docInfo && docInfo.missing.length > 0) {
+        makeItHtml = `<div class="card" style="margin-bottom:1.5rem;border-left:5px solid var(--orange);">
+          <h2 style="color:var(--navy);font-size:1.25rem;margin-bottom:0.5rem;">Can I Still Make It?</h2>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Compares estimated processing time with ${dLeft} day(s) remaining. Estimates may vary.</p>
+          ${docInfo.missing.map(m => {
+            const g = db.docGuides.find(x => x.doc_name === m) || { estimated_days: 10 };
+            const diff = dLeft - g.estimated_days;
+            const st = diff < 0 ? "danger" : (diff <= 3 ? "warning" : "success");
+            const msg = diff < 0 ? `Warning! You may not receive your ${m} before the deadline.` : `You still have enough time. Apply for ${m} now.`;
+            return `<div class="alert alert-${st}"><strong>${m}</strong> — Est. ${g.estimated_days}d | Remaining: ${dLeft}d (Diff: ${diff>=0?'+':''}${diff}d)<br/>${msg}</div>`;
+          }).join("")}
+        </div>`;
+      }
+
+      document.getElementById("view-detail").innerHTML = `
+        <button class="nav-btn" style="margin-bottom:1rem;color:var(--soft-blue);" onclick="showView('scholarships')">← Back to Scholarships</button>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+            <div><span class="badge badge-blue">${sch.category}</span><h1 style="color:var(--navy);font-size:1.6rem;margin:0.5rem 0 0.25rem;">${sch.name}</h1><p style="color:var(--text-muted);">${sch.organization}</p></div>
+            <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
+              <span class="badge ${badge.cls}">${badge.label}</span>
+              ${user && user.role==='student' ? `<button class="btn btn-sm ${isSaved?'btn-secondary':'btn-outline'}" onclick="toggleSave(${sch.id});renderDetail(${sch.id});">${isSaved?'Saved ✓':'Save Scholarship'}</button>` : ""}
+              <a href="${sch.official_website}" target="_blank" class="btn btn-primary btn-sm">Official Website ↗</a>
+            </div>
+          </div>
+          <div class="grid-4" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);font-size:0.9rem;">
+            <div><strong>Assistance:</strong><br/>${sch.amount_display}</div>
+            <div><strong>Opening Date:</strong><br/>${sch.opening_date}</div>
+            <div><strong>Deadline:</strong><br/>${sch.deadline}</div>
+            <div><strong>Last Verified:</strong><br/>${sch.last_verified_date}</div>
+          </div>
+        </div>
+        ${elig ? `<div class="card" style="margin-bottom:1.5rem;"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><h2 style="color:var(--navy);font-size:1.25rem;">Eligibility Result</h2><span class="badge badge-${elig.color}">${elig.label}</span></div>
+          ${elig.reasons.map(r=>`<div style="padding:0.6rem 0.9rem;margin-bottom:0.5rem;border-radius:8px;background:var(--bg-page);border-left:4px solid ${r.passed===true?'var(--green)':r.passed===false?'var(--red)':'var(--orange)'};"><strong>${r.cond}:</strong> ${r.detail}</div>`).join("")}</div>` : ""}
+        ${makeItHtml}
+        <div class="grid-2" style="margin-bottom:1.5rem;">
+          <div class="card"><h2 style="color:var(--navy);font-size:1.25rem;margin-bottom:0.75rem;">Application Instructions</h2><pre style="white-space:pre-wrap;font-family:inherit;font-size:0.92rem;">${sch.application_instructions}</pre></div>
+          <div class="card">
+            <h2 style="color:var(--navy);font-size:1.25rem;margin-bottom:0.75rem;">How to Apply (Video Guide)</h2>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:0.85rem;">Watch step-by-step tutorials on OTR registration, Aadhaar e-KYC, document upload, and final submission:</p>
+            <div style="background:var(--bg-page);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:center;">
+              <div style="font-weight:700;color:var(--navy);margin-bottom:0.4rem;">Scholarship Application Walkthrough</div>
+              <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.9rem;">Covers registration, form filling, document upload, and status tracking.</p>
+              <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(sch.name.replace('(Demo)','') + ' how to apply online tutorial')}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Watch Tutorial on YouTube ↗</a>
+            </div>
+          </div>
+        </div>
+        ${docInfo ? `<div class="card" style="margin-bottom:1.5rem;"><div style="display:flex;justify-content:space-between;margin-bottom:0.75rem;"><h2 style="color:var(--navy);font-size:1.25rem;">Interactive Document Checklist</h2><span class="badge badge-blue">${docInfo.pct}%</span></div>
+          <div class="progress-track" style="margin-bottom:1rem;"><div class="progress-fill" style="width:${docInfo.pct}%;"></div></div>
+          <div class="grid-3">${docInfo.required.map(d=>`<label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-page);border-radius:8px;cursor:pointer;"><input type="checkbox" ${docInfo.map[d]?'checked':''} onchange="toggleDoc(${sch.id},'${d}',this.checked);renderDetail(${sch.id});" /><span>${d}</span></label>`).join("")}</div></div>` : ""}
+        ${docInfo && docInfo.missing.length > 0 ? `<div class="card"><h2 style="color:var(--navy);font-size:1.25rem;margin-bottom:1rem;">Missing Document Assistance</h2><div class="grid-2">${docInfo.missing.map(m => {
+          const g = db.docGuides.find(x => x.doc_name === m) || { doc_name: m, why_required: "Required for scholarship verification.", where_to_apply: "State e-District / Official Portal", official_website: "https://services.india.gov.in/", estimated_days: 10 };
+          return `<div style="padding:1rem;border:1px solid #fed7aa;background:#fffaf5;border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><strong style="color:var(--navy);">${g.doc_name}</strong><span class="badge badge-red">Missing • ~${g.estimated_days}d</span></div>
+            <p style="font-size:0.85rem;margin-bottom:0.35rem;"><strong>Why Required:</strong> ${g.why_required}</p>
+            <p style="font-size:0.85rem;margin-bottom:0.65rem;"><strong>Where to Apply:</strong> ${g.where_to_apply}</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href="${g.official_website}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Apply Official Portal ↗</a>
+              <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to apply ' + g.doc_name + ' online india')}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Watch Demo Video ↗</a>
+            </div>
+          </div>`;
+        }).join("")}</div></div>` : ""}`;
+    }
+
+    function renderSaved() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const savedSch = db.saved.filter(s => s.user_id === user.id).map(s => db.scholarships.find(x => x.id === s.scholarship_id)).filter(Boolean);
+      document.getElementById("view-saved").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">My Saved Scholarships</h1>
+        ${savedSch.map(sch => {
+          const docInfo = getDocStatus(db, user.id, sch);
+          const elig = checkEligibility(user, sch, docInfo.missing);
+          const badge = getDeadlineBadge(daysUntil(sch.deadline));
+          return `<div class="card" style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+              <div><h3 style="color:var(--navy);">${sch.name}</h3><div style="font-size:0.85rem;color:var(--text-muted);">Deadline: ${sch.deadline} • ${sch.amount_display}</div></div>
+              <div><span class="badge ${badge.cls}">${badge.label}</span> <span class="badge badge-${elig.color}">${elig.label}</span></div>
+            </div>
+            <div style="margin:0.85rem 0;"><div class="progress-track"><div class="progress-fill ${docInfo.pct===100?'green':''}" style="width:${docInfo.pct}%;"></div></div></div>
+            <div style="display:flex;gap:0.6rem;"><button class="btn btn-primary btn-sm" onclick="showView('detail',${sch.id})">View Details</button><button class="btn btn-danger btn-sm" onclick="toggleSave(${sch.id});renderSaved();">Remove</button></div>
+          </div>`;
+        }).join("") || `<div class="card"><p style="color:var(--text-muted);">No saved scholarships yet.</p></div>`}`;
+    }
+
+    function renderChecklist() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const savedSch = db.saved.filter(s => s.user_id === user.id).map(s => db.scholarships.find(x => x.id === s.scholarship_id)).filter(Boolean);
+      document.getElementById("view-checklist").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">Document Checklist &amp; Official Guides</h1>
+        ${savedSch.map(sch => {
+          const docInfo = getDocStatus(db, user.id, sch);
+          return `<div class="card" style="margin-bottom:1.25rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><h3 style="color:var(--navy);">${sch.name}</h3><span class="badge badge-blue">${docInfo.pct}%</span></div>
+            <div class="progress-track" style="margin-bottom:1rem;"><div class="progress-fill" style="width:${docInfo.pct}%;"></div></div>
+            <div class="grid-3">${docInfo.required.map(d=>`<label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-page);border-radius:8px;cursor:pointer;"><input type="checkbox" ${docInfo.map[d]?'checked':''} onchange="toggleDoc(${sch.id},'${d}',this.checked);renderChecklist();" /><span>${d}</span></label>`).join("")}</div>
+          </div>`;
+        }).join("") || `<div class="card" style="margin-bottom:1.25rem;"><p style="color:var(--text-muted);">Save a scholarship first to manage its checklist.</p></div>`}
+        <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:1rem;">Official Document Assistance Directory</h2>
+        <div class="grid-2">${db.docGuides.map(g=>`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><strong>${g.doc_name}</strong><span class="badge badge-blue">Est. ${g.estimated_days}d</span></div><p style="font-size:0.85rem;margin-bottom:0.6rem;">${g.why_required}</p><div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><a href="${g.official_website}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Official Portal ↗</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to apply ' + g.doc_name + ' online india')}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Watch Demo Video ↗</a></div></div>`).join("")}</div>`;
+    }
+
+    function renderEligibility() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      document.getElementById("view-eligibility").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">Eligibility Checker</h1>
+        ${db.scholarships.map(sch => {
+          const elig = checkEligibility(user, sch, getDocStatus(db, user.id, sch).missing);
+          return `<div class="card" style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;"><button class="nav-btn" style="font-weight:700;color:var(--navy);" onclick="showView('detail',${sch.id})">${sch.name}</button><span class="badge badge-${elig.color}">${elig.label}</span></div>
+            ${elig.reasons.map(r=>`<div style="font-size:0.88rem;padding:0.4rem 0.75rem;margin-bottom:0.35rem;background:var(--bg-page);border-left:3px solid ${r.passed===true?'var(--green)':r.passed===false?'var(--red)':'var(--orange)'};"><strong>${r.cond}:</strong> ${r.detail}</div>`).join("")}
+          </div>`;
+        }).join("")}`;
+    }
+
+    function renderTracker() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const apps = db.applications.filter(a => a.user_id === user.id);
+      document.getElementById("view-tracker").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">Application Verification Tracker</h1>
+        <form onsubmit="addTrackedApp(event)" class="card" style="margin-bottom:1.5rem;display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;"><label class="form-label">Add Submitted Application</label><select id="track-sch" class="form-control">${db.scholarships.map(s=>`<option value="${s.id}">${s.name}</option>`).join("")}</select></div>
+          <button type="submit" class="btn btn-primary">Track Application</button>
+        </form>
+        ${apps.map(a => {
+          const sch = db.scholarships.find(s => s.id === a.scholarship_id) || { name: "Scholarship" };
+          return `<div class="card" style="margin-bottom:1rem;"><h3 style="color:var(--navy);">${sch.name}</h3>
+            <div class="tracker-steps">
+              <div class="tracker-step done"><div>STAGE 1</div><strong>Student Application</strong><br/><span class="badge badge-green">${a.student_status}</span></div>
+              <div class="tracker-step ${a.college_status==='Verified'?'done':'pending'}"><div>STAGE 2</div><strong>College Verification</strong><br/><span class="badge ${a.college_status==='Verified'?'badge-green':'badge-orange'}">${a.college_status}</span></div>
+              <div class="tracker-step ${a.district_status==='Verified'?'done':'pending'}"><div>STAGE 3</div><strong>District Verification</strong><br/><span class="badge ${a.district_status==='Verified'?'badge-green':'badge-blue'}">${a.district_status}</span></div>
+            </div></div>`;
+        }).join("") || `<div class="card"><p style="color:var(--text-muted);">No applications tracked yet.</p></div>`}`;
+    }
+
+    function addTrackedApp(e) {
+      e.preventDefault();
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const schId = Number(document.getElementById("track-sch").value);
+      if (!db.applications.some(a => a.user_id === user.id && a.scholarship_id === schId)) {
+        db.applications.push({ id: Date.now(), user_id: user.id, scholarship_id: schId, student_status: "Submitted", college_status: "Pending", district_status: "Not Started" });
+        saveDB(db);
+        showToast("Application added to tracker!", "success");
+      }
+      renderTracker();
+    }
+
+    function renderNotifications() {
+      const db = loadDB();
+      const user = getCurrentUser(db);
+      const notifs = db.notifications.filter(n => n.user_id === user.id);
+      notifs.forEach(n => n.is_read = true);
+      saveDB(db);
+      updateChrome();
+      document.getElementById("view-notifications").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">Notifications &amp; Alerts</h1>
+        ${notifs.map(n=>`<div class="alert alert-${n.type}"><strong>${n.title}</strong> (${n.created_at})<br/>${n.message}</div>`).join("") || `<div class="card"><p style="color:var(--text-muted);">No notifications.</p></div>`}`;
+    }
+
+    function renderProfile() {
+      const db = loadDB();
+      const u = getCurrentUser(db);
+      document.getElementById("view-profile").innerHTML = `
+        <h1 style="font-size:1.6rem;color:var(--navy);margin-bottom:1.25rem;">My Student Profile</h1>
+        <form onsubmit="saveProfile(event)" class="card"><div class="grid-2">
+          <div class="form-group"><label class="form-label">Full Name</label><input id="p-name" class="form-control" value="${u.full_name}" required /></div>
+          <div class="form-group"><label class="form-label">State</label><input id="p-state" class="form-control" value="${u.state||''}" /></div>
+          <div class="form-group"><label class="form-label">College</label><input id="p-college" class="form-control" value="${u.college_name||''}" /></div>
+          <div class="form-group"><label class="form-label">Course</label><input id="p-course" class="form-control" value="${u.course_degree||''}" /></div>
+          <div class="form-group"><label class="form-label">Family Income (₹)</label><input id="p-income" type="number" class="form-control" value="${u.family_income||''}" /></div>
+          <div class="form-group"><label class="form-label">Academic %</label><input id="p-pct" type="number" step="0.1" class="form-control" value="${u.academic_percentage||''}" /></div>
+          <div class="form-group"><label class="form-label">Category</label><input id="p-cat" class="form-control" value="${u.category||''}" /></div>
+          <div class="form-group"><label class="form-label">Sports</label><input id="p-sports" class="form-control" value="${u.sports_achievements||''}" /></div>
+        </div><button type="submit" class="btn btn-primary">Save Profile</button></form>`;
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const db = loadDB();
+      const u = getCurrentUser(db);
+      u.full_name = document.getElementById("p-name").value;
+      u.state = document.getElementById("p-state").value;
+      u.college_name = document.getElementById("p-college").value;
+      u.course_degree = document.getElementById("p-course").value;
+      u.family_income = document.getElementById("p-income").value ? Number(document.getElementById("p-income").value) : null;
+      u.academic_percentage = document.getElementById("p-pct").value ? Number(document.getElementById("p-pct").value) : null;
+      u.category = document.getElementById("p-cat").value;
+      u.sports_achievements = document.getElementById("p-sports").value;
+      saveDB(db);
+      showToast("Profile updated! Eligibility refreshed.", "success");
+      updateChrome();
+    }
+
+    function renderAdmin() {
+      const db = loadDB();
+      document.getElementById("view-admin").innerHTML = `
+        <h1 style="color:var(--navy);font-size:1.75rem;margin-bottom:1.25rem;">Administrator Control Panel</h1>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h2 style="color:var(--navy);font-size:1.2rem;margin-bottom:1rem;">Manage Scholarships &amp; Deadlines</h2>
+          ${db.scholarships.map(s=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;padding:0.75rem;background:var(--bg-page);border-radius:8px;margin-bottom:0.6rem;">
+              <div><strong>${s.name}</strong><div style="font-size:0.82rem;color:var(--text-muted);">Deadline: ${s.deadline}</div></div>
+              <div style="display:flex;gap:0.4rem;">
+                <input type="date" id="adm-d-${s.id}" value="${s.deadline}" class="form-control" style="width:auto;padding:0.35rem;" />
+                <button class="btn btn-secondary btn-sm" onclick="adminUpdateDeadline(${s.id})">Update Deadline</button>
+              </div>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    function adminUpdateDeadline(schId) {
+      const db = loadDB();
+      const sch = db.scholarships.find(s => s.id === schId);
+      const newD = document.getElementById(`adm-d-${schId}`).value;
+      if (sch && newD) {
+        const oldD = sch.deadline;
+        sch.deadline = newD;
+        db.saved.filter(s => s.scholarship_id === schId).forEach(su => {
+          db.notifications.unshift({ id: Date.now() + Math.random(), user_id: su.user_id, title: "Application deadline updated!", message: `${sch.name}: ${oldD} → ${newD}`, type: "warning", is_read: false, created_at: addDaysStr(0) });
+        });
+        saveDB(db);
+        showToast("Deadline updated & saved students notified!", "success");
+        renderAdmin();
+      }
+    }
+
+    updateChrome();
+  </script>
+</body>
+</html>

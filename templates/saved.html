@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Saved Scholarships — Student Rewards Management{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size: 1.6rem; color: var(--navy); margin-bottom: 0.35rem;">My Saved Scholarships</h1>
+<p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+  Automatic deadline reminders (14, 7, 2 days &amp; deadline day) and preparation status for your saved scholarships.
+</p>
+
+{% if items %}
+<div style="display: flex; flex-direction: column; gap: 1rem;">
+  {% for item in items %}
+  {% set sch = item.sch %}
+  <div class="card">
+    {% if item.latest_change %}
+    <div class="alert alert-warning" style="margin-bottom: 1rem;">
+      <strong>Application deadline updated!</strong>
+      Old: {{ item.latest_change.old_deadline }} → New: <strong>{{ item.latest_change.new_deadline }}</strong>
+      ({{ "%+d"|format(item.latest_change.extra_days) }} days).
+    </div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="color: var(--navy); margin-bottom: 0.25rem;">{{ sch.name }}</h3>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Deadline: {{ sch.deadline }} • {{ sch.amount_display }}</div>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="badge {{ item.badge.class }}">{{ item.badge.label }}</span>
+        <span class="badge badge-{{ item.elig.color }}">{{ item.elig.label }}</span>
+      </div>
+    </div>
+
+    <div style="margin: 1rem 0;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.3rem;">
+        <span>Document Preparation</span>
+        <strong>{{ item.doc_info.pct }}% ({{ item.doc_info.available|length }}/{{ item.doc_info.required|length }})</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill {% if item.doc_info.pct == 100 %}green{% endif %}" style="width: {{ item.doc_info.pct }}%;"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+      <a href="{{ url_for('scholarship_detail', sch_id=sch.id) }}" class="btn btn-primary btn-sm">View Details &amp; Checklist</a>
+      <a href="{{ sch.official_website }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Official Apply Link ↗</a>
+      <button type="button" class="btn btn-danger btn-sm" onclick="toggleSaveScholarship({{ sch.id }}, this); location.reload();">Remove</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+  <p style="color: var(--text-muted); margin-bottom: 1rem;">You haven't saved any scholarships yet.</p>
+  <a href="{{ url_for('scholarships') }}" class="btn btn-primary">Explore Scholarships</a>
+</div>
+{% endif %}
+{% endblock %}

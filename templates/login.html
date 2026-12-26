@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Login — Student Rewards Management{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 500px;">
+  <div class="card">
+    <h2 style="color: var(--navy); margin-bottom: 0.35rem;">Welcome Back</h2>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Sign in to your student or administrator account.</p>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="login-email" name="email" class="form-control" required placeholder="student@college.edu" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" name="password" class="form-control" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+    </form>
+
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+      <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.65rem;">
+        Hackathon Quick-Fill Demo Accounts:
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('anu@student.edu','student123')">Anu (Ready)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('karthik@student.edu','student123')">Karthik (Urgent Doc)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('meena@student.edu','student123')">Meena (Not Eligible)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemoLogin('admin@studentrewards.edu','admin123')">Admin</button>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 1.25rem; font-size: 0.88rem; color: var(--text-muted);">
+      New student? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Document Checklist — Student Rewards Management{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size: 1.6rem; color: var(--navy); margin-bottom: 0.35rem;">Document Checklist &amp; Assistance</h1>
+<p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+  Tick off documents you already have. Missing documents automatically show official government application guides.
+</p>
+
+{% if items %}
+  {% for item in items %}
+  {% set sch = item.sch %}
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+      <h3 style="color: var(--navy);">{{ sch.name }}</h3>
+      <span id="pct-{{ sch.id }}" class="badge badge-blue">{{ item.doc_info.pct }}%</span>
+    </div>
+    <div id="count-{{ sch.id }}" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+      {{ item.doc_info.available|length }} available • {{ item.doc_info.missing|length }} missing
+    </div>
+    <div class="progress-track" style="margin-bottom: 1rem;">
+      <div id="bar-{{ sch.id }}" class="progress-fill" style="width: {{ item.doc_info.pct }}%;"></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem;">
+      {% for doc in item.doc_info.required %}
+      <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem; background: var(--bg-page); border-radius: 8px; cursor: pointer;">
+        <input type="checkbox" {% if item.doc_info.avail_map.get(doc) %}checked{% endif %}
+          onchange="toggleChecklistDoc({{ sch.id }}, '{{ doc }}', this)" />
+        <span style="font-size: 0.9rem;">{{ doc }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    {% if item.make_it %}
+    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <strong style="color: var(--navy); font-size: 0.92rem;">Can I Still Make It? ({{ item.make_it.days_remaining }} days left)</strong>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+        {% for m in item.make_it.items %}
+        <div class="alert alert-{% if m.status == 'red' %}danger{% elif m.status == 'orange' %}warning{% else %}success{% endif %}" style="margin-bottom: 0; padding: 0.65rem 0.9rem;">
+          <strong>{{ m.doc_name }}:</strong> {{ m.message }} (Est. {{ m.estimated_days }}d vs {{ m.days_remaining }}d left)
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card" style="text-align: center; margin-bottom: 1.5rem;">
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">Save a scholarship first to manage its interactive document checklist.</p>
+    <a href="{{ url_for('scholarships') }}" class="btn btn-primary">Explore Scholarships</a>
+  </div>
+{% endif %}
+
+<h2 style="color: var(--navy); font-size: 1.3rem; margin-bottom: 1rem;">Official Document Assistance Directory</h2>
+<div class="grid-2">
+  {% for g in guides %}
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+      <strong style="color: var(--navy);">{{ g.doc_name }}</strong>
+      <span class="badge badge-blue">Est. {{ g.estimated_days }} days</span>
+    </div>
+    <p style="font-size: 0.85rem; margin-bottom: 0.4rem;"><strong>Why Required:</strong> {{ g.why_required }}</p>
+    <p style="font-size: 0.85rem; margin-bottom: 0.4rem;"><strong>Where to Apply:</strong> {{ g.where_to_apply }}</p>
+    <a href="{{ g.official_website }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Official Portal ↗</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

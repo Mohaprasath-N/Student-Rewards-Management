@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Application Tracker — Student Rewards Management{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size: 1.6rem; color: var(--navy); margin-bottom: 0.35rem;">Application Verification Tracker</h1>
+<p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+  Track your submitted applications across Student Application, College Verification, and District-Level Verification.
+  Note: Verification workflows may vary by scholarship.
+</p>
+
+<form method="POST" class="card" style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 240px;">
+    <label class="form-label">Add Submitted Application to Track</label>
+    <select name="scholarship_id" class="form-control" required>
+      {% for s in all_sch %}
+      <option value="{{ s.id }}">{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Track Application</button>
+</form>
+
+{% if apps %}
+<div style="display: flex; flex-direction: column; gap: 1.25rem;">
+  {% for a in apps %}
+  <div class="card">
+    <h3 style="color: var(--navy); margin-bottom: 0.25rem;">{{ a.scholarship_name }}</h3>
+    <div style="font-size: 0.85rem; color: var(--text-muted);">{{ a.organization }} • Last Updated: {{ a.updated_at }}</div>
+
+    <div class="tracker-steps">
+      <div class="tracker-step {% if a.student_status in ['Submitted','Verified'] %}done{% endif %}">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">STAGE 1</div>
+        <div style="font-weight: 700; color: var(--navy); margin: 0.2rem 0;">Student Application</div>
+        <span class="badge badge-green">{{ a.student_status }}</span>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Date: {{ a.student_date or '—' }}</div>
+        <div style="font-size: 0.8rem; margin-top: 0.2rem;">{{ a.student_remarks }}</div>
+      </div>
+
+      <div class="tracker-step {% if a.college_status == 'Verified' %}done{% elif a.college_status == 'Pending' %}pending{% endif %}">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">STAGE 2</div>
+        <div style="font-weight: 700; color: var(--navy); margin: 0.2rem 0;">College Verification</div>
+        <span class="badge {% if a.college_status=='Verified' %}badge-green{% elif a.college_status=='Rejected' %}badge-red{% else %}badge-orange{% endif %}">
+          {{ a.college_status }}
+        </span>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Date: {{ a.college_date or 'Pending' }}</div>
+        <div style="font-size: 0.8rem; margin-top: 0.2rem;">{{ a.college_remarks or 'Awaiting review' }}</div>
+      </div>
+
+      <div class="tracker-step {% if a.district_status == 'Verified' %}done{% elif a.district_status == 'Pending' %}pending{% endif %}">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">STAGE 3</div>
+        <div style="font-weight: 700; color: var(--navy); margin: 0.2rem 0;">District Verification</div>
+        <span class="badge {% if a.district_status=='Verified' %}badge-green{% elif a.district_status=='Rejected' %}badge-red{% elif a.district_status=='Pending' %}badge-orange{% else %}badge-blue{% endif %}">
+          {{ a.district_status }}
+        </span>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Date: {{ a.district_date or '—' }}</div>
+        <div style="font-size: 0.8rem; margin-top: 0.2rem;">{{ a.district_remarks or 'Not started yet' }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+  <p style="color: var(--text-muted);">No applications tracked yet. Use the form above to add one.</p>
+</div>
+{% endif %}
+{% endblock %}

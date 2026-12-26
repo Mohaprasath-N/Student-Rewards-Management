@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — Student Rewards Management{% endblock %}
+{% block dashboard_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 1.6rem; color: var(--navy);">Student Dashboard</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Track your matching scholarships, document readiness, and upcoming deadlines.</p>
+  </div>
+  <a href="{{ url_for('scholarships') }}" class="btn btn-primary">Explore Scholarships</a>
+</div>
+
+<div class="grid-3" style="margin-bottom: 1.5rem;">
+  <div class="stat-card">
+    <div class="stat-label">Matching Scholarships</div>
+    <div class="stat-value">{{ matching_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Eligible Scholarships</div>
+    <div class="stat-value" style="color: var(--green);">{{ eligible_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Scholarships Saved</div>
+    <div class="stat-value" style="color: var(--soft-blue);">{{ saved_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Applications in Progress</div>
+    <div class="stat-value">{{ apps_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Missing Documents</div>
+    <div class="stat-value" style="color: {% if total_missing_docs > 0 %}var(--orange){% else %}var(--green){% endif %};">{{ total_missing_docs }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Upcoming Deadlines (≤14d)</div>
+    <div class="stat-value" style="color: var(--red);">{{ upcoming_count }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+    <strong style="color: var(--navy);">Overall Scholarship Preparation Status</strong>
+    <span style="font-weight: 700; color: var(--navy-accent);">{{ avg_prep_pct }}%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill {% if avg_prep_pct == 100 %}green{% endif %}" style="width: {{ avg_prep_pct }}%;"></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="color: var(--navy); margin-bottom: 1rem;">Urgent Deadlines</h3>
+    {% if urgent_deadlines %}
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for item in urgent_deadlines %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+          <div>
+            <a href="{{ url_for('scholarship_detail', sch_id=item.scholarship.id) }}" style="font-weight: 600; color: var(--navy);">
+              {{ item.scholarship.name }}
+            </a>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">Deadline: {{ item.scholarship.deadline }}</div>
+          </div>
+          <span class="badge {{ item.badge.class }}">{{ item.badge.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem;">No urgent deadlines within the next 14 days.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="color: var(--navy); margin-bottom: 1rem;">Continue Your Preparation</h3>
+    {% if incomplete_prep %}
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for item in incomplete_prep %}
+        <div style="padding: 0.85rem; background: var(--bg-page); border-radius: 8px; border: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <a href="{{ url_for('scholarship_detail', sch_id=item.scholarship.id) }}" style="font-weight: 600; color: var(--navy); font-size: 0.92rem;">
+              {{ item.scholarship.name }}
+            </a>
+            <span class="badge badge-orange">{{ item.doc_info.pct }}% Ready</span>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--red); margin-bottom: 0.5rem;">
+            Missing: {{ item.doc_info.missing | join(', ') }}
+          </div>
+          <a href="{{ url_for('checklist') }}" class="btn btn-secondary btn-sm">Complete Checklist</a>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem;">All saved scholarships have complete document checklists, or no scholarships saved yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
