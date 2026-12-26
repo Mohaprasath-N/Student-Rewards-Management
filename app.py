@@ -3,7 +3,7 @@ from datetime import datetime
 from functools import wraps
 from flask import (
     Flask, render_template, request, redirect, url_for,
-    session, flash, jsonify
+    session, flash, jsonify, send_from_directory
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_db, init_db
@@ -87,15 +87,8 @@ def get_scholarship_doc_status(conn, user_id, scholarship):
 
 @app.route("/")
 def index():
-    conn = get_db()
-    total_scholarships = conn.execute("SELECT COUNT(*) FROM scholarships").fetchone()[0]
-    categories_count = conn.execute("SELECT COUNT(DISTINCT category) FROM scholarships").fetchone()[0]
-    conn.close()
-    return render_template(
-        "index.html",
-        total_scholarships=total_scholarships,
-        categories_count=categories_count,
-    )
+    # Show the full website from index.html in the main project folder
+    return send_from_directory(app.root_path, "index.html")
 
 
 @app.route("/login", methods=["GET", "POST"])
