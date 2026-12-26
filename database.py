@@ -3,7 +3,10 @@ import os
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "student_rewards.db")
+if os.environ.get("VERCEL"):
+    DB_PATH="/tmp/student_rewards.db"
+else:
+    DB_PATH= os.path.join(os.path.dirname(os.path.abspath(__file__)), "student_rewards.db")
 
 
 def get_db():
