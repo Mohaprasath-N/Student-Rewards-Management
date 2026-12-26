@@ -34,7 +34,15 @@
       <li><button class="nav-btn" onclick="showView('home', 'about')">About</button></li>
     </ul>
 
-    <div class="nav-actions" id="nav-actions"></div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <select id="lang-select" class="form-control" style="padding:0.3rem 0.5rem;width:auto;font-size:0.82rem;" onchange="SRM.applyLanguage(this.value)">
+        <option value="en">🌐 English</option>
+        <option value="ta">🌐 தமிழ்</option>
+        <option value="hi">🌐 हिन्दी</option>
+      </select>
+      <button id="theme-toggle-btn" class="btn btn-outline btn-sm" onclick="SRM.toggleTheme()">🌙 Dark</button>
+      <div class="nav-actions" id="nav-actions"></div>
+    </div>
   </nav>
 
   <!-- MAIN SHELL -->
@@ -60,6 +68,7 @@
         </li>
         <li><button class="sidebar-btn" data-view="gov-exams" onclick="showView('gov-exams')">Gov Exams</button></li>
         <li><button class="sidebar-btn" data-view="internships" onclick="showView('internships')">Internships</button></li>
+        <li><button class="sidebar-btn" data-view="vault" onclick="showView('vault')">Document Vault</button></li>
         <li><button class="sidebar-btn" data-view="profile" onclick="showView('profile')">My Profile</button></li>
       </ul>
     </aside>
@@ -250,11 +259,31 @@
 
       <!-- 15. INTERNSHIPS -->
       <section id="view-internships" class="view-section container"></section>
+
+      <!-- 16. DOCUMENT VAULT -->
+      <section id="view-vault" class="view-section main-content"></section>
     </main>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT -->
+  <button class="ai-fab" onclick="SRM.toggleChat()">💬 AI Assistant</button>
+  <div id="ai-chat-box" class="ai-chat-box hidden">
+    <div class="ai-chat-header">
+      <span>🎓 Scholarship AI Assistant</span>
+      <button onclick="SRM.toggleChat()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="ai-chat-messages" class="ai-chat-messages">
+      <div class="ai-msg bot">Hi! Ask me about scholarship eligibility, missing documents (TN e-Sevai), Gov Exams, Internships, or SOP tips.</div>
+    </div>
+    <form onsubmit="SRM.sendChatMessage(event)" style="display:flex;border-top:1px solid var(--border);padding:0.5rem;gap:0.4rem;">
+      <input id="ai-chat-input" class="form-control" placeholder="Ask anything..." style="padding:0.45rem 0.65rem;" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
   </div>
 
   <script src="static/js/gov-exams.js"></script>
   <script src="static/js/internships.js"></script>
+  <script src="static/js/features.js"></script>
 
   <script>
     const STORAGE_KEY = "srm_spa_db_v2";
@@ -454,6 +483,7 @@
       if (viewName === "admin") renderAdmin();
       if (viewName === "gov-exams" && window.SRM) SRM.renderGovExamsPage("view-gov-exams");
       if (viewName === "internships" && window.SRM) SRM.renderInternshipsPage("view-internships", getCurrentUser(loadDB()));
+      if (viewName === "vault" && window.SRM) SRM.renderVaultPage("view-vault");
 
       if (viewName === "home" && param) {
         setTimeout(() => document.getElementById(param)?.scrollIntoView({ behavior: "smooth" }), 50);
@@ -892,6 +922,7 @@
     }
 
     updateChrome();
+    if (window.SRM) { SRM.initTheme(); SRM.initLanguage(); }
   </script>
 </body>
 </html>
